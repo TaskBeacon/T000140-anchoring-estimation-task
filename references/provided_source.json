@@ -1,0 +1,23 @@
+{
+  "id": "TK1974",
+  "title": "Judgment under Uncertainty: Heuristics and Biases",
+  "authors": [],
+  "year": 1974,
+  "journal": "Science",
+  "doi_or_url": "https://pubmed.ncbi.nlm.nih.gov/17835457/",
+  "citation_count": 0,
+  "is_high_impact": true,
+  "open_access": true,
+  "used_for": [
+    "primary_protocol_source",
+    "comparison_then_absolute_estimation"
+  ],
+  "parameter_bindings": {},
+  "notes": "User-provided primary source. Full text inspected at NC State faculty-hosted copy, Science185 pp1128-1129. Citation count not queried; 0 means unknown, not zero citations. New facts and timings are an explicitly unvalidated adaptation.",
+  "source_kind": "url",
+  "source_locator": "https://pubmed.ncbi.nlm.nih.gov/17835457/",
+  "attachments": {
+    "paper_pdf": null,
+    "methods_path": null
+  }
+}

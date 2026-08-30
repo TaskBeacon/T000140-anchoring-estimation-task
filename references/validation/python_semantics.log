@@ -1,0 +1,12 @@
+test_actual_trial_branches_and_prefixed_states (test_semantics.Tests) ... ok
+test_assignment (test_semantics.Tests) ... ok
+test_facts_and_no_default (test_semantics.Tests) ... ok
+test_native_schedule_export (test_semantics.Tests) ... ok
+test_zero_missing_invalid_and_timeout (test_semantics.Tests) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.046s
+
+OK
+[INFO] Output directory already exists: ./outputs/human
+[INFO] Output directory already exists: ./outputs/human

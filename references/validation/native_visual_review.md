@@ -1,0 +1,4 @@
+# Native visual review
+Actual PsychoPy windows inspected: Chinese instruction fully readable without clipping; estimate question, blank editor, typed zero and hint separated; confidence and knowledge layouts readable. Public PNG captures are only1280x800 own PsychoPy client region. Full-desktop earlier captures moved to ignored outputs/private-native and are not publishable.
+
+Ancillary real OS submission canary did NOT complete: ASCII0 appeared in actual blank editor, but automated Return was not registered; default PTB and attempted event backend automation did not establish physical-human submit. Runs were stopped; no PASS/data submission is claimed. Production keyboard unchanged. Native QA/scripted/sampler real windows did pass using framework simulated keys and explicitly synthetic buffers; actual run_trial semantic tests cover submitted0, invalid and timeout separately. Repeated mercury canary arms are test-only, not a research participant schedule.

@@ -1,0 +1,8 @@
+{
+  "status": "unverified_automation_limitation",
+  "typed_zero_visible": true,
+  "physical_human_submit_verified": false,
+  "production_keyboard_changed": false,
+  "run_stopped": true,
+  "reason": "Injected OS Return not captured; no successful submission claim"
+}
