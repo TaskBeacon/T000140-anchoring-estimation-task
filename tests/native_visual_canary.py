@@ -7,8 +7,11 @@ automation_keyboard=keyboard.Keyboard(backend='event')
 from psyflow import load_config,TaskSettings,StimBank,StimUnit,initialize_exp,initialize_triggers
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from src.run_trial import run_trial
+from main import configure_assignment
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'references/validation';OUT.mkdir(exist_ok=True)
 cfg=load_config(str(ROOT/'config/config.yaml'));s=TaskSettings.from_dict(cfg['task_config']);s.add_subinfo({'subject_id':140});s.triggers=cfg['trigger_config'];s.synthetic_fixture=True
+s.run_mode='qa'
+configure_assignment(s)
 win,kb=initialize_exp(s);bank=StimBank(win,cfg['stim_config']).preload_all();bank.get('editor').editable=False
 runtime=initialize_triggers(mock=True)
 # Activate only this canary's PsychoPy window; no other app interaction.

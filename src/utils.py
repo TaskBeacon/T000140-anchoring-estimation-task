@@ -8,12 +8,14 @@ def validate_subject_id(value):
 
 def assigned_conditions(item_ids,arms,subject_id):
     sid=validate_subject_id(subject_id)
-    if len(item_ids)%3 or len(set(item_ids))!=len(item_ids) or len(arms)!=3:
-        raise ValueError('Need unique items in multiples of3 and three arms')
+    if (not item_ids or len(item_ids)%3 or len(set(item_ids))!=len(item_ids)
+            or len(arms)!=3 or set(arms)!={'high_anchor','low_anchor','baseline'}):
+        raise ValueError('Need unique items in multiples of three and all three anchoring arms')
     return [f'{item}:{arms[(i+sid%3)%3]}' for i,item in enumerate(item_ids)]
 
 def numeric_outcome(text,submitted,rt_s,item):
-    raw=str(text or '');clean=raw.strip()
+    raw='' if text is None else str(text)
+    clean=raw.strip()
     syntax=bool(re.fullmatch(r'[0-9]+(?:\.[0-9]+)?',clean))
     value=float(clean) if syntax else None
     in_range=syntax and 0<=value<=item['max_value']

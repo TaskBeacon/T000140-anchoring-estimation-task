@@ -354,6 +354,9 @@ qa:
   max_wait_s: 60
   acceptance_criteria:
     required_columns:
+    - subject_id
+    - run_mode
+    - schedule_seed
     - trial_id
     - condition
     - item_id

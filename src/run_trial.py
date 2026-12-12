@@ -6,6 +6,7 @@ def run_trial(win,kb,settings,condition,stim_bank,trigger_runtime,block_id=None,
     item_id,arm=condition.split(':');item=settings.items[item_id]
     anchor=item['high'] if arm=='high_anchor' else item['low'] if arm=='low_anchor' else None
     row=dict(trial_id=trial_id,block_id=block_id,block_idx=block_idx,condition=condition,item_id=item_id,
+             subject_id=int(settings.subject_id),schedule_seed=settings.block_seed[0],run_mode=settings.run_mode,
              assigned_arm=arm,anchor_value=anchor,low_anchor=item['low'],high_anchor=item['high'],truth=item['truth'],unit=item['unit'],
              assignment_list=int(settings.subject_id)%3,material_version=settings.material_version,
              synthetic_fixture=bool(getattr(settings,'synthetic_fixture',False)),comparison_response=None,comparison_rt=None)

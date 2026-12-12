@@ -7,6 +7,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from src.utils import assigned_conditions,numeric_outcome,validate_subject_id
 from psyflow import load_config,TaskSettings,BlockUnit
 import src.run_trial as trial_module
+from main import configure_assignment, run
 
 CFG=yaml.safe_load((ROOT/'config/config.yaml').read_text(encoding='utf8'))
 class Tests(unittest.TestCase):
@@ -14,6 +15,7 @@ class Tests(unittest.TestCase):
   item=CFG['task']['items']['earth_ocean']
   self.assertEqual(numeric_outcome('0',True,.2,item)['estimate_value'],0)
   self.assertTrue(numeric_outcome('0',True,.2,item)['estimate_valid'])
+  self.assertEqual(numeric_outcome(0,True,.2,item)['estimate_value'],0)
   for raw,status in [('', 'blank'),('1,000','invalid_format'),('1e2','invalid_format'),('-1','invalid_format'),('101','out_of_range')]:
    out=numeric_outcome(raw,True,.2,item);self.assertEqual(out['estimate_status'],status);self.assertIsNone(out['estimate_value'])
   out=numeric_outcome('71',False,None,item);self.assertEqual(out['estimate_draft_value'],71);self.assertFalse(out['estimate_valid']);self.assertEqual(out['estimate_status'],'timeout')
@@ -30,8 +32,22 @@ class Tests(unittest.TestCase):
   for item in CFG['task']['items'].values():self.assertLess(item['low'],item['truth']);self.assertLess(item['truth'],item['high'])
   self.assertEqual(CFG['stimuli']['editor']['text'],'')
   self.assertNotIn('synthetic_text_by_item',CFG['task'])
+ def test_reject_synthetic_human_sessions_before_registration(self):
+  for profile in ('config_qa.yaml','config_sampler_sim.yaml','config_scripted_sim.yaml'):
+   with self.assertRaisesRegex(ValueError,'blank editor'):
+    run(SimpleNamespace(mode='human',config_path=ROOT/'config'/profile))
+ def test_reject_unbalanced_plans(self):
+  cfg=load_config(str(ROOT/'config/config.yaml'))
+  for change in ({'total_trials':6},{'conditions':['high_anchor','baseline','baseline']},
+                 {'item_ids':[]},{'condition_weights':[1,2,3]},{'total_blocks':3}):
+   settings=TaskSettings.from_dict(cfg['task_config'])
+   settings.subject_id=140
+   for k,v in change.items():setattr(settings,k,v)
+   with self.assertRaises(ValueError):configure_assignment(settings)
  def test_actual_trial_branches_and_prefixed_states(self):
   cfg=load_config(str(ROOT/'config/config.yaml'));settings=TaskSettings.from_dict(cfg['task_config']);settings.add_subinfo({'subject_id':140});settings.triggers=cfg['trigger_config']
+  settings.run_mode='qa'
+  configure_assignment(settings)
   class Editor:
    def getText(self):return self.text
   class Bank:
@@ -52,15 +68,21 @@ class Tests(unittest.TestCase):
    with patch.object(trial_module,'StimUnit',Unit),patch.object(trial_module,'set_trial_context'),patch.object(trial_module,'next_trial_id',return_value=77):
     row=trial_module.run_trial(None,None,settings,'mercury_year:'+arm,Bank(),None,'test',0)
    self.assertEqual(row['primary_eligible'],eligible);self.assertEqual(row['estimate_status'],status)
+   self.assertEqual((row['subject_id'],row['schedule_seed']),(140,140171))
+   self.assertEqual(row['run_mode'],'qa')
    self.assertEqual('comparison' in phases,arm!='baseline');self.assertEqual(phases[-3:],['confidence','knowledge','saved'])
    if arm=='baseline':self.assertEqual(row['estimate_value'],0);self.assertIsNone(row['anchor_value'])
- def test_native_schedule_export(self):
-  cfg=load_config(str(ROOT/'config/config.yaml'));s=TaskSettings.from_dict(cfg['task_config']);s.add_subinfo({'subject_id':140})
-  cases=[]
-  for sid in [101,102,103,140,999]:
-   labels=assigned_conditions(s.item_ids,s.conditions,sid)
-   b=BlockUnit('anchoring',0,s,seed=140031+sid,n_trials=9).generate_conditions(condition_labels=labels)
-   cases.append(dict(subject_id=sid,labels=labels,order=list(b.conditions)))
-  (ROOT/'references/validation/python_schedule.json').write_text(json.dumps(cases,indent=2),encoding='utf8')
+ def test_native_schedule_replays_archived_orders(self):
+  cfg=load_config(str(ROOT/'config/config.yaml'))
+  cases=json.loads((ROOT/'references/validation/python_schedule.json').read_text(encoding='utf8'))
+  self.assertEqual([case['subject_id'] for case in cases],[101,102,103,140,999])
+  for case in cases:
+   s=TaskSettings.from_dict(cfg['task_config'])
+   s.subject_id=case['subject_id']
+   configure_assignment(s)
+   b=BlockUnit('anchoring',0,s).generate_conditions(condition_labels=s.assigned_conditions)
+   self.assertEqual(b.seed,140031+s.subject_id)
+   self.assertEqual(s.assigned_conditions,case['labels'])
+   self.assertEqual(list(b.conditions),case['order'])
 
 if __name__=='__main__':unittest.main()
